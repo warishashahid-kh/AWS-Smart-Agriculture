@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriCloud | Smart Agriculture</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <h1>🌱 AgriCloud</h1>
+    <p>Smart Agriculture System</p>
+
+    <nav>
+        <a href="#overview">▦ Dashboard</a>
+        <a href="#sensor-input">＋ Sensor Input</a>
+        <a href="#analytics">▥ Analytics</a>
+        <a href="#history">☷ Reading History</a>
+        <a href="#architecture">☁ Cloud Architecture</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        Powered by AWS<br>
+        Europe (Stockholm)<br>
+        eu-north-1
+    </div>
+</aside>
+
+<main>
+
+    <header id="overview">
+        <div>
+            <span class="eyebrow">CLOUD-BASED MONITORING</span>
+            <h1>Smart Agriculture Dashboard</h1>
+            <p>Monitor farm conditions and make informed irrigation decisions.</p>
+        </div>
+        <span id="connection" class="connection">Not connected</span>
+    </header>
+
+    <div class="banner">
+        <h2>Smarter Farming, Better Decisions</h2>
+        <p>Event-driven irrigation monitoring using AWS serverless services.</p>
+        <button onclick="loadReadings()">Refresh Dashboard</button>
+    </div>
+
+    <h2>Latest Sensor Readings</h2>
+
+    <section class="cards">
+        <article class="card">
+            <span class="emoji">🌡️</span>
+            <p>Temperature</p>
+            <h2 id="temperatureCard">--</h2>
+        </article>
+
+        <article class="card">
+            <span class="emoji">💧</span>
+            <p>Humidity</p>
+            <h2 id="humidityCard">--</h2>
+        </article>
+
+        <article class="card">
+            <span class="emoji">🌱</span>
+            <p>Soil Moisture</p>
+            <h2 id="moistureCard">--</h2>
+        </article>
+
+        <article class="card">
+            <span class="emoji">🌧️</span>
+            <p>Rainfall</p>
+            <h2 id="rainfallCard">--</h2>
+        </article>
+    </section>
+
+    <section class="two-columns" id="sensor-input">
+
+        <div class="panel">
+            <h2>Submit Sensor Reading</h2>
+            <p>Enter simulated environmental sensor values.</p>
+
+            <form id="sensorForm">
+                <label>Sensor ID</label>
+                <input id="sensor_id" value="SENSOR_WEB_01" required>
+
+                <label>Temperature (°C)</label>
+                <input id="temperature" type="number" step="any"
+                       value="36" required>
+
+                <label>Humidity (%)</label>
+                <input id="humidity" type="number" min="0"
+                       max="100" step="any" value="40" required>
+
+                <label>Soil Moisture (%)</label>
+                <input id="soil_moisture" type="number" min="0"
+                       max="100" step="any" value="18" required>
+
+                <label>Rainfall (mm)</label>
+                <input id="rainfall" type="number" min="0"
+                       step="any" value="0" required>
+
+                <button id="submitButton" type="submit">
+                    Analyze Irrigation
+                </button>
+
+                <button type="button" class="secondary"
+                        onclick="simulateReading()">
+                    Generate Random Reading
+                </button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>Irrigation Recommendation</h2>
+
+            <div id="resultBox" class="result">
+                <div class="result-icon">🌿</div>
+                <h2 id="recommendation">Awaiting Reading</h2>
+                <p id="reason">Submit a reading to receive an AWS-generated recommendation.</p>
+            </div>
+
+            <div class="summary">
+                <p>Total Records <strong id="totalRecords">0</strong></p>
+                <p>Irrigation Required <strong id="requiredCount">0</strong></p>
+                <p>Not Required <strong id="notRequiredCount">0</strong></p>
+                <p>Last POST Response Time <strong id="responseTime">--</strong></p>
+            </div>
+        </div>
+
+    </section>
+
+    <h2 id="analytics">Sensor Analytics</h2>
+
+    <section class="two-columns">
+        <div class="panel">
+            <h3>Environmental Conditions</h3>
+            <div class="chart-container">
+                <canvas id="sensorChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Irrigation Distribution</h3>
+            <div class="chart-container">
+                <canvas id="irrigationChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Temperature Trend (°C)</h3>
+            <div class="chart-container">
+                <canvas id="temperatureChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Rainfall Trend (mm)</h3>
+            <div class="chart-container">
+                <canvas id="rainfallChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel" id="history">
+        <div class="section-header">
+            <h2>Sensor Reading History</h2>
+            <button onclick="downloadCSV()">Download CSV</button>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sensor ID</th>
+                        <th>Temperature</th>
+                        <th>Humidity</th>
+                        <th>Moisture</th>
+                        <th>Rainfall</th>
+                        <th>Recommendation</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel" id="architecture">
+        <h2>AWS Cloud Architecture</h2>
+
+        <div class="architecture">
+            <div>🌐 Web Dashboard</div>
+            <span>→</span>
+            <div>API Gateway</div>
+            <span>→</span>
+            <div>AWS Lambda</div>
+            <span>→</span>
+            <div>DynamoDB + S3</div>
+        </div>
+
+        <p>CloudWatch provides execution monitoring and logging.
+           IAM controls access to cloud resources.</p>
+    </section>
+
+    <footer>
+        AgriCloud — AWS Cloud Computing Semester Project
+    </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
